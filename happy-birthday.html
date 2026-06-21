@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Happy Birthday 🎂</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background: #0a0a1a;
+    font-family: 'Georgia', 'Times New Roman', 'SimSun', serif;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ---- 主文字层 ---- */
+  .text-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .title {
+    font-size: clamp(2.4rem, 8vw, 6rem);
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcbff, #ff6b6b);
+    background-size: 300% 300%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease-in-out infinite,
+               floatText 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 28px rgba(255,180,80,0.7))
+            drop-shadow(0 0 60px rgba(255,120,60,0.4));
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    margin-top: 0.6em;
+    font-size: clamp(1rem, 3vw, 1.8rem);
+    color: #ffe0b0;
+    letter-spacing: 0.12em;
+    text-shadow: 0 0 18px rgba(255,180,100,0.6),
+                 0 0 40px rgba(255,140,60,0.3);
+    animation: subtitleFade 2.5s ease-in-out infinite;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* ---- 贺卡 ---- */
+  .card-wrapper {
+    margin-top: 1.5em;
+    pointer-events: none;
+    animation: cardFloat 5s ease-in-out infinite;
+  }
+
+  .card {
+    position: relative;
+    max-width: 460px;
+    width: 85vw;
+    padding: 2em 1.8em;
+    border-radius: 20px;
+    background: rgba(255, 245, 230, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(255, 200, 140, 0.35);
+    box-shadow:
+      0 0 30px rgba(255, 180, 80, 0.15),
+      0 0 80px rgba(255, 140, 50, 0.08),
+      inset 0 0 40px rgba(255, 220, 160, 0.04);
+    text-align: center;
+    color: #ffe8d0;
+    font-family: 'Georgia', 'Times New Roman', 'KaiTi', 'STKaiti', 'SimSun', serif;
+    line-height: 2;
+    letter-spacing: 0.06em;
+  }
+
+  /* 卡片四角装饰 */
+  .card::before {
+    content: '🌸';
+    position: absolute;
+    top: -18px;
+    left: -8px;
+    font-size: 1.6rem;
+    animation: petalSpin 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 6px rgba(255,180,160,0.6));
+  }
+  .card::after {
+    content: '🌸';
+    position: absolute;
+    bottom: -18px;
+    right: -8px;
+    font-size: 1.6rem;
+    animation: petalSpin 4s ease-in-out 2s infinite;
+    filter: drop-shadow(0 0 6px rgba(255,180,160,0.6));
+  }
+
+  .card .greeting {
+    font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+    color: #ffdbb5;
+    margin-bottom: 0.6em;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+  }
+
+  .card .body-text {
+    font-size: clamp(0.88rem, 2.2vw, 1.05rem);
+    color: #f5ddc0;
+    line-height: 2.1;
+    letter-spacing: 0.05em;
+  }
+
+  .card .signature {
+    margin-top: 1em;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: #ffd6a0;
+    text-align: right;
+    letter-spacing: 0.12em;
+    font-style: italic;
+  }
+
+  .card .divider {
+    width: 50%;
+    height: 1px;
+    margin: 0.8em auto;
+    background: linear-gradient(90deg, transparent, rgba(255,200,140,0.45), transparent);
+  }
+
+  @keyframes cardFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-5px); }
+  }
+
+  @keyframes petalSpin {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25%      { transform: rotate(8deg) scale(1.15); }
+    75%      { transform: rotate(-8deg) scale(1.05); }
+  }
+
+  .cake-row {
+    margin-top: 0.8em;
+    font-size: clamp(2rem, 6vw, 4rem);
+    animation: bounceCake 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(255,180,60,0.5));
+  }
+
+  /* 底部小字 */
+  .footer {
+    position: fixed;
+    bottom: 2rem;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    z-index: 10;
+    font-size: 0.9rem;
+    color: rgba(255,220,180,0.5);
+    letter-spacing: 0.15em;
+    pointer-events: none;
+  }
+
+  /* 提示 */
+  .hint {
+    position: fixed;
+    bottom: 5rem;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    z-index: 10;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.1em;
+    pointer-events: none;
+    animation: hintPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  @keyframes floatText {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+
+  @keyframes subtitleFade {
+    0%, 100% { opacity: 0.7; }
+    50%      { opacity: 1; }
+  }
+
+  @keyframes bounceCake {
+    0%, 100% { transform: translateY(0) scale(1); }
+    30%      { transform: translateY(-14px) scale(1.08); }
+    50%      { transform: translateY(0) scale(1); }
+    70%      { transform: translateY(-6px) scale(1.03); }
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { opacity: 0.25; }
+    50%      { opacity: 0.55; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="fireworks"></canvas>
+
+<div class="text-layer">
+  <div class="title">Happy<br>Birthday</div>
+  <div class="subtitle">✨ 愿你岁岁常欢愉 · 年年皆胜意 ✨</div>
+
+  <!-- 贺卡 -->
+  <div class="card-wrapper">
+    <div class="card">
+      <div class="greeting">Dear 姑姑</div>
+      <div class="divider"></div>
+      <div class="body-text">
+        姑～ 又是新的一年<br>生日快乐哦<br>祝 平安健康，顺遂无虞。
+      </div>
+      <div class="divider"></div>
+      <div class="signature">—— Mpy</div>
+    </div>
+  </div>
+
+  <div class="cake-row">🎂</div>
+</div>
+
+<div class="hint">💫 点击屏幕放烟花 💫</div>
+<div class="footer">Made with ❤️ for you</div>
+
+<script>
+// ============ 星空背景 ============
+(function() {
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 生成星星
+  function createStars(count) {
+    stars = [];
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.3,
+        twinkleSpeed: Math.random() * 0.015 + 0.003,
+        twinkleOffset: Math.random() * Math.PI * 2,
+        baseAlpha: Math.random() * 0.5 + 0.4
+      });
+    }
+  }
+  createStars(200);
+  window.addEventListener('resize', () => createStars(200));
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      const alpha = s.baseAlpha + Math.sin(t * s.twinkleSpeed + s.twinkleOffset) * 0.35;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,240,${Math.max(0.1, alpha)})`;
+      ctx.fill();
+
+      // 亮星加辉光
+      if (s.r > 1.1) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,220,${Math.max(0, alpha * 0.18)})`;
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(drawStars);
+  }
+  requestAnimationFrame(drawStars);
+})();
+
+// ============ 烟花引擎 ============
+(function() {
+  const canvas = document.getElementById('fireworks');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---- 颜色调色盘 ----
+  const PALETTES = [
+    ['#ff6b6b', '#ff8e8e', '#ffaaaa', '#ffd93d'],           // 暖红金
+    ['#ffd93d', '#ffe66d', '#ffcc00', '#fff3a0'],           // 金黄
+    ['#6bcbff', '#a0e0ff', '#4db8ff', '#c8eeff'],           // 天蓝
+    ['#ff6bd6', '#ffa0e8', '#e860b0', '#ffc8f0'],           // 粉紫
+    ['#6bff8e', '#a0ffb8', '#40e868', '#c8ffd8'],           // 翠绿
+    ['#ff9f43', '#ffb870', '#ffc890', '#ffe0c0'],           // 橙
+    ['#c06bff', '#d8a0ff', '#a040e8', '#e8c8ff'],           // 紫
+    ['#ff6b6b', '#ffffff', '#ffd93d', '#6bcbff'],           // 混合
+  ];
+
+  function pickPalette() {
+    return PALETTES[Math.floor(Math.random() * PALETTES.length)];
+  }
+
+  // ---- 粒子 ----
+  class Particle {
+    constructor(x, y, color, angle, speed, size) {
+      this.x = x;
+      this.y = y;
+      this.color = color;
+      this.vx = Math.cos(angle) * speed * (0.7 + Math.random() * 0.6);
+      this.vy = Math.sin(angle) * speed * (0.7 + Math.random() * 0.6);
+      this.size = size * (0.6 + Math.random() * 0.8);
+      this.alpha = 1;
+      this.decay = 0.008 + Math.random() * 0.025;
+      this.gravity = 0.04 + Math.random() * 0.04;
+      this.trail = [];
+      this.maxTrail = 4;
+    }
+
+    update() {
+      this.trail.push({ x: this.x, y: this.y, alpha: this.alpha });
+      if (this.trail.length > this.maxTrail) this.trail.shift();
+
+      this.vx *= 0.985;
+      this.vy *= 0.985;
+      this.vy += this.gravity;
+      this.x += this.vx;
+      this.y += this.vy;
+      this.alpha -= this.decay;
+      if (this.alpha < 0) this.alpha = 0;
+    }
+
+    draw(ctx) {
+      if (this.alpha <= 0) return;
+
+      // 尾迹
+      for (let i = 0; i < this.trail.length; i++) {
+        const t = this.trail[i];
+        const ratio = (i + 1) / this.trail.length;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, this.size * ratio * 0.7, 0, Math.PI * 2);
+        ctx.fillStyle = this.color.replace(')', `,${t.alpha * ratio * 0.5})`).replace('rgb', 'rgba');
+        if (this.color.startsWith('#')) {
+          ctx.fillStyle = this.color + Math.floor(t.alpha * ratio * 70).toString(16).padStart(2, '0');
+        }
+        ctx.fill();
+      }
+
+      // 主体
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha;
+      ctx.fill();
+
+      // 辉光
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size * 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = this.color;
+      ctx.globalAlpha = this.alpha * 0.18;
+      ctx.fill();
+
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---- 火箭（上升段）----
+  class Rocket {
+    constructor(x, y, targetY, palette) {
+      this.x = x;
+      this.y = y;
+      this.targetY = targetY;
+      this.palette = palette;
+      this.vy = -(6 + Math.random() * 6);  // 向上速度
+      this.vx = (Math.random() - 0.5) * 1.5;
+      this.trail = [];
+      this.alive = true;
+      this.size = 2 + Math.random() * 2;
+      this.color = '#ffe8c0';
+    }
+
+    update() {
+      this.trail.push({ x: this.x, y: this.y, alpha: 1 });
+      if (this.trail.length > 14) this.trail.shift();
+
+      this.y += this.vy;
+      this.x += this.vx;
+      this.vy *= 0.985; // 略微减速
+
+      if (this.y <= this.targetY) {
+        this.alive = false;
+        // 爆炸！
+        const particleCount = 80 + Math.floor(Math.random() * 90);
+        const particles = [];
+        for (let i = 0; i < particleCount; i++) {
+          const angle = (Math.PI * 2 * i) / particleCount + (Math.random() - 0.5) * 0.4;
+          const speed = 2.5 + Math.random() * 5.5;
+          const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+          particles.push(new Particle(this.x, this.y, color, angle, speed, 2.2 + Math.random() * 1.8));
+        }
+        return particles;
+      }
+      return null;
+    }
+
+    draw(ctx) {
+      // 尾迹
+      for (let i = 0; i < this.trail.length; i++) {
+        const t = this.trail[i];
+        const ratio = i / this.trail.length;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, this.size * (0.5 + ratio * 0.5), 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,232,192,${ratio * 0.7})`;
+        ctx.fill();
+      }
+
+      // 火箭主体
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = '#fffbe6';
+      ctx.shadowColor = '#ffcc80';
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+
+  // ---- 管理器 ----
+  let rockets = [];
+  let particles = [];
+  let autoTimer = 0;
+
+  function launch(x, y, targetY) {
+    const palette = pickPalette();
+    rockets.push(new Rocket(x, y, targetY, palette));
+  }
+
+  function autoLaunch() {
+    const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+    const y = canvas.height;
+    const targetY = canvas.height * (0.08 + Math.random() * 0.35);
+    launch(x, y, targetY);
+  }
+
+  // 点击放烟花
+  document.addEventListener('click', (e) => {
+    const x = e.clientX;
+    const y = e.clientY;
+    // 在该位置放一枚烟花
+    launch(x, y, y - 60 - Math.random() * 60);
+    // 两边也来几枚
+    setTimeout(() => {
+      launch(x - 60 + Math.random() * 120, canvas.height, canvas.height * (0.08 + Math.random() * 0.3));
+    }, 150);
+    setTimeout(() => {
+      launch(x - 80 + Math.random() * 160, canvas.height, canvas.height * (0.08 + Math.random() * 0.3));
+    }, 350);
+  });
+
+  // 触屏支持
+  document.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    launch(touch.clientX, touch.clientY, touch.clientY - 60 - Math.random() * 60);
+    setTimeout(() => {
+      launch(touch.clientX - 60 + Math.random() * 120, canvas.height, canvas.height * (0.08 + Math.random() * 0.3));
+    }, 150);
+  });
+
+  // ---- 主循环 ----
+  function loop(t) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.18)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 自动发射
+    autoTimer++;
+    const interval = 35 + Math.floor(Math.random() * 45);
+    if (autoTimer > interval) {
+      autoTimer = 0;
+      autoLaunch();
+    }
+
+    // 更新火箭
+    for (const r of rockets) r.draw(ctx);
+    const newRockets = [];
+    for (const r of rockets) {
+      const exploded = r.update();
+      if (exploded) {
+        particles.push(...exploded);
+      } else if (r.alive) {
+        newRockets.push(r);
+      }
+    }
+    rockets = newRockets;
+
+    // 更新粒子
+    for (const p of particles) {
+      p.update();
+      p.draw(ctx);
+    }
+    particles = particles.filter(p => p.alpha > 0);
+
+    requestAnimationFrame(loop);
+  }
+
+  // 初始来一波烟花
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => autoLaunch(), i * 300);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
